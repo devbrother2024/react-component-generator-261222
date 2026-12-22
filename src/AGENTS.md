@@ -28,7 +28,8 @@ bun run test src       # src/ 테스트만 실행
 ## Local Golden Rules
 
 - Test Boundary: `PromptInput.test.tsx`가 버튼 이름 `컴포넌트 생성`과 `생성 중...`을 문자열로 조회한다. 이 문구를 바꾸면 테스트가 깨지므로 문구와 테스트를 함께 수정한다. (`PromptInput.tsx`, `PromptInput.test.tsx:7,23`)
-- Security Boundary: API 키는 `App.tsx`의 로컬 state에만 둔다. localStorage, 쿼리스트링, 로그에 저장하지 않는다. provider를 바꾸면 키를 비운다. (`App.tsx`의 `handleProviderChange`)
+- Security Boundary: API 키는 사용자 요청으로 localStorage(`rcg:apiKeys`, provider별)에만 저장한다. 그 외 쿼리스트링, 로그, 서버 응답, 다른 저장소로 옮기지 않는다. 저장 키 이름은 `STORAGE_KEYS`(`src/utils/persistedState.ts`)에서만 정의한다.
+- Do: 새로고침 후 유지할 상태는 `usePersistentState`(`src/hooks/usePersistentState.ts`)를 쓰고, 저장된 값은 반드시 `normalize*` 함수로 검증한다. 저장값은 깨지거나 형식이 바뀔 수 있다. `Date` 같은 비 JSON 타입은 복원 시 변환해야 한다. (`normalizeComponents`)
 - Hard Constraint: 서버 호출은 상대 경로 `/api/...`만 쓴다. 절대 URL을 쓰면 Vite 프록시를 우회해 CORS/포트 문제가 생긴다. (`src/hooks/useComponentGenerator.ts:23`, `vite.config.ts:9-14`)
 - Do: 새 색상은 `index.css`의 `:root` 변수로 추가하고 사용한다. 이미 정의된 `--ink`, `--amber`, `--coral`, `--platinum`, `--paper`, `--desk`를 먼저 재사용한다.
 - Do: 키보드 포커스는 전역 `:focus-visible` 규칙이 처리한다. 요소별로 `outline: none`을 넣지 않는다. (`src/index.css`)
