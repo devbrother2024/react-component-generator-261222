@@ -1,0 +1,55 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: #16181f;
+  --desk: #5f9ea0;
+  --desk-dot: #4f8c8e;
+  --platinum: #d9dce3;
+  --paper: #ffffff;
+  --amber: #ffb000;
+  --amber-deep: #b87a00;
+  --coral: #e4572e;
+  --font-ui: 'Galmuri11', 'Galmuri9', 'Malgun Gothic', 'Apple SD Gothic Neo', ui-monospace, monospace;
+  --font-code: 'GalmuriMono11', 'Galmuri11', ui-monospace, Consolas, monospace;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.6;
+  background-color: var(--desk);
+  background-image: radial-gradient(var(--desk-dot) 1.5px, transparent 1.6px);
+  background-size: 8px 8px;
+  color: var(--ink);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--ink);
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--amber);
+}
