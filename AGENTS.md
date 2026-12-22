@@ -20,6 +20,7 @@ bun run build      # tsc -b && vite build
 
 - API 키 값을 클라이언트 응답, 로그, 에러 메시지에 절대 노출하지 않는다. `/api/config`는 키 존재 여부(boolean)만 반환한다. (`server/index.ts:147-153`)
 - `.env`는 커밋하지 않는다. (`.gitignore`) 워크트리에는 `.worktreeinclude`가 복사한다.
+- 민감 파일(`.env`, `.env.*`, `*credential*`, `*secret*`, `*.pem`, `*.key`, SSH/AWS 설정 등)은 읽기·수정·출력·검색 결과 인용을 모두 금지한다. `.claude/settings.json`의 `permissions.deny`가 차단하며, 이 목록을 삭제·완화하거나 Bash(`cat`, `printenv` 등)로 우회하지 않는다. 키 설정 여부 확인이 필요하면 `/api/config`의 boolean 응답을 쓴다.
 - 포트 3002는 두 곳에 있다. 바꾸면 반드시 함께 수정한다. (`server/index.ts:139`, `vite.config.ts:11`)
 
 ### Do's & Don'ts
@@ -29,6 +30,7 @@ bun run build      # tsc -b && vite build
 - Do: 타입 전용 import는 `import type`을 쓴다. (`verbatimModuleSyntax`, `tsconfig.app.json`)
 - Don't: `enum`, `namespace`, 생성자 파라미터 프로퍼티를 쓰지 않는다. (`erasableSyntaxOnly`, `tsconfig.app.json`)
 - Don't: 미사용 변수/파라미터를 남기지 않는다. 빌드가 실패한다. (`noUnusedLocals`, `noUnusedParameters`)
+- Do: 코드를 생성·수정하는 작업을 마치면 사용자에게 완료 보고하기 전에 `evaluator` 서브 에이전트(`.claude/agents/evaluator.md`)를 호출한다. 변경 파일 경로와 작업 의도를 넘기고, 확정된 결함은 수정한 뒤 보고한다. evaluator는 읽기 전용이라 테스트·린트·빌드는 메인 에이전트가 실행한다.
 - Don't: 요청 없이 `git push`, 강제 푸시, `--no-verify`를 하지 않는다.
 
 ### 팀 고유 규칙 (코드 근거)
