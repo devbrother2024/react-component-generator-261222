@@ -116,3 +116,72 @@ describe('useComponentGenerator 스트리밍', () => {
     expect(result.current.error).toBe('API key is required');
   });
 });
+
+describe('useComponentGenerator 견고성', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('done 코드가 비어 있으면 컴포넌트를 만들지 않고 에러를 설정한다', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => streamResponse([{ type: 'done', code: '' }])));
+    const { result } = renderHook(() => useComponentGenerator());
+    await act(() => result.current.generate('x', undefined, 'google'));
+
+    expect(result.current.components).toHaveLength(0);
+    expect(result.current.error).toBe('생성된 코드가 비어 있습니다. 다시 시도해주세요.');
+  });
+
+  it('done 없이 스트림이 끝나면 끊김 에러를 설정한다', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => streamResponse([{ type: 'delta', text: 'const a' }])));
+    const { result } = renderHook(() => useComponentGenerator());
+    await act(() => result.current.generate('x', undefined, 'google'));
+
+    expect(result.current.components).toHaveLength(0);
+    expect(result.current.error).toBe('응답이 중간에 끊겼습니다. 다시 시도해주세요.');
+  });
+
+  it('요청에 AbortSignal을 전달하고 언마운트하면 중단한다', async () => {
+    let signal: AbortSignal | undefined;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: RequestInit) => {
+        signal = init.signal ?? undefined;
+        return new Promise(() => {}); // 응답이 오지 않는 요청
+      }),
+    );
+    const { result, unmount } = renderHook(() => useComponentGenerator());
+    act(() => {
+      void result.current.generate('x', undefined, 'google');
+    });
+    await waitFor(() => expect(signal).toBeDefined());
+    expect(signal?.aborted).toBe(false);
+
+    unmount();
+    expect(signal?.aborted).toBe(true);
+  });
+});
+
+describe('useComponentGenerator 동시 호출', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('새 generate가 시작되면 이전 요청을 중단한다', async () => {
+    const signals: AbortSignal[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: RequestInit) => {
+        signals.push(init.signal as AbortSignal);
+        return new Promise(() => {});
+      }),
+    );
+    const { result } = renderHook(() => useComponentGenerator());
+    act(() => {
+      void result.current.generate('첫째', undefined, 'google');
+    });
+    act(() => {
+      void result.current.generate('둘째', undefined, 'google');
+    });
+    await waitFor(() => expect(signals).toHaveLength(2));
+
+    expect(signals[0].aborted).toBe(true);
+    expect(signals[1].aborted).toBe(false);
+  });
+});

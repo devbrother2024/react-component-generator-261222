@@ -76,7 +76,10 @@ export function friendlyError(message: string): string {
 }
 
 /** 텍스트 조각 스트림을 delta/done/error NDJSON 스트림으로 변환한다. */
-export function toNdjsonStream(source: AsyncIterable<string>): ReadableStream<Uint8Array> {
+export function toNdjsonStream(
+  source: AsyncIterable<string>,
+  onCancel?: () => void,
+): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
   let cancelled = false;
   return new ReadableStream<Uint8Array>({
@@ -96,7 +99,9 @@ export function toNdjsonStream(source: AsyncIterable<string>): ReadableStream<Ui
           raw += text;
           send({ type: 'delta', text });
         }
-        send({ type: 'done', code: ensureRenderCall(stripCodeFences(raw)) });
+        const code = ensureRenderCall(stripCodeFences(raw));
+        if (!code.trim()) throw new Error('생성된 코드가 비어 있습니다. 다시 시도해주세요.');
+        send({ type: 'done', code });
       } catch (err) {
         send({ type: 'error', error: friendlyError(err instanceof Error ? err.message : 'Unknown error') });
       }
@@ -108,6 +113,7 @@ export function toNdjsonStream(source: AsyncIterable<string>): ReadableStream<Ui
     },
     cancel() {
       cancelled = true;
+      onCancel?.();
     },
   });
 }

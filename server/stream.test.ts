@@ -124,3 +124,36 @@ describe('스트림 견고성', () => {
     expect(closed).toBe(true);
   });
 });
+
+describe('toNdjsonStream 빈 응답/취소', () => {
+  it('소스가 아무 텍스트도 내지 않으면 error 이벤트를 보낸다', async () => {
+    const lines = await readLines(toNdjsonStream(texts()));
+    expect(lines).toEqual([{ type: 'error', error: '생성된 코드가 비어 있습니다. 다시 시도해주세요.' }]);
+  });
+
+  it('공백만 있는 응답도 error 이벤트를 보낸다', async () => {
+    const lines = await readLines(toNdjsonStream(texts('  \n ')));
+    expect(lines.at(-1)?.type).toBe('error');
+  });
+
+  it('소비자가 cancel하면 onCancel을 호출한다', async () => {
+    let called = 0;
+    async function* endless() {
+      while (true) {
+        await new Promise((r) => setTimeout(r, 1));
+        yield 'x';
+      }
+    }
+    const reader = toNdjsonStream(endless(), () => called++).getReader();
+    await reader.read();
+    await reader.cancel();
+    expect(called).toBe(1);
+  });
+});
+
+describe('toNdjsonStream 코드펜스만 있는 응답', () => {
+  it('펜스를 걷어내면 비는 응답은 error 이벤트를 보낸다', async () => {
+    const lines = await readLines(toNdjsonStream(texts('```jsx\n', '```')));
+    expect(lines.at(-1)).toEqual({ type: 'error', error: '생성된 코드가 비어 있습니다. 다시 시도해주세요.' });
+  });
+});
