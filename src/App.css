@@ -291,6 +291,36 @@
   gap: 8px;
 }
 
+.prompt-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 10px;
+  font-size: 0.86rem;
+}
+
+.prompt-count {
+  padding: 1px 8px;
+  border: 2px solid var(--ink);
+  background: var(--platinum);
+  font-family: var(--font-code);
+}
+
+.prompt-count--over {
+  background: var(--coral);
+  color: var(--paper);
+}
+
+.prompt-error {
+  border-left: 6px solid var(--coral);
+  padding-left: 8px;
+}
+
+.prompt-textarea[aria-invalid='true'] {
+  border-color: var(--coral);
+}
+
 .prompt-examples {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
