@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { PromptInput } from './components/PromptInput';
 import { ComponentCard } from './components/ComponentCard';
+import { StreamingCard } from './components/StreamingCard';
 import { useComponentGenerator } from './hooks/useComponentGenerator';
 import { usePersistentState } from './hooks/usePersistentState';
 import { addToHistory } from './utils/promptHistory';
@@ -42,7 +43,7 @@ function App() {
     anthropic: false,
     google: false,
   });
-  const { components, isLoading, error, generate, removeComponent, clearAll } =
+  const { components, isLoading, error, streamingCode, streamingPrompt, generate, removeComponent, clearAll } =
     useComponentGenerator();
 
   useEffect(() => {
@@ -159,10 +160,10 @@ function App() {
         )}
 
         <section className="results-section" aria-label="생성 결과">
-          {components.length > 0 && (
+          {(components.length > 0 || streamingCode !== null) && (
             <div className="results-header">
               <h2>생성된 컴포넌트</h2>
-              <button className="btn-clear" onClick={clearAll}>
+              <button className="btn-clear" onClick={clearAll} disabled={components.length === 0}>
                 전체 삭제
               </button>
             </div>
@@ -189,16 +190,10 @@ function App() {
             </div>
           )}
 
-          {isLoading && (
-            <div className="loading-card" role="status">
-              <div className="loading-bar" aria-hidden="true">
-                <i />
-              </div>
-              <p>컴포넌트를 생성하고 있습니다...</p>
-            </div>
-          )}
-
           <div className="results-grid">
+            {streamingCode !== null && (
+              <StreamingCard prompt={streamingPrompt ?? ''} code={streamingCode} />
+            )}
             {components.map((component) => (
               <ComponentCard
                 key={component.id}

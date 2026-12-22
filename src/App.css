@@ -761,3 +761,19 @@
     animation: none;
   }
 }
+
+.tab:disabled {
+  background: var(--platinum);
+  color: var(--ink);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.component-card--streaming .panel-header {
+  gap: 12px;
+}
+
+.component-card--streaming .code-block {
+  max-height: 420px;
+  overflow: auto;
+}
